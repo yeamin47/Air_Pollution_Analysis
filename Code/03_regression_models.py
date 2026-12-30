@@ -166,20 +166,22 @@ def analysis1_regression_progression(df):
     plt.close(fig)
     print(f"\nSaved figure: {OUT_DIR / 'fig_predicted_vs_observed.png'}")
 
-    fig2, ax2 = plt.subplots(figsize=(6.2, 4.6))
-    labels_short = ["AOD\nonly", "+RH", "+RH\n+Temp (final)"]
+    # Okabe-Ito colour-blind-safe colours, black axes, no grid
     r2_vals = [fitted[label]["r2"] for label, _ in steps]
-    bars = ax2.bar(labels_short, r2_vals, color="#2b6cb0", edgecolor="white", width=0.6)
-    for i, v in enumerate(r2_vals):
-        ax2.text(i, v + 0.008, f"{v:.3f}", ha="center", fontsize=10.5, fontweight="bold")
-    ax2.set_ylabel("R²")
-    ax2.set_ylim(0, max(r2_vals) * 1.25)
-    ax2.set_title("R² as meteorology is added", fontweight="bold")
-    ax2.grid(axis="y", alpha=0.3)
-    ax2.set_axisbelow(True)
-    fig2.tight_layout()
-    fig2.savefig(OUT_DIR / "fig_r2_progression.png", dpi=170)
-    plt.close(fig2)
+    with plt.rc_context({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+                         "font.size": 9, "axes.labelsize": 9, "axes.linewidth": 0.8, "axes.grid": False,
+                         "axes.spines.top": False, "axes.spines.right": False}):
+        fig2, ax2 = plt.subplots(figsize=(4.5, 3.2))
+        ax2.bar(["AOD", "AOD + RH", "AOD + RH +\ntemperature"], r2_vals,
+                color=["#0072B2", "#E69F00", "#009E73"], width=0.55)
+        for i, v in enumerate(r2_vals):
+            ax2.text(i, v + 0.006, f"{v:.3f}", ha="center")
+        ax2.set_xlabel("Predictors of daily PM$_{2.5}$")
+        ax2.set_ylabel("Coefficient of determination, R²")
+        ax2.set_ylim(0, 0.35)
+        fig2.tight_layout()
+        fig2.savefig(OUT_DIR / "fig_r2_progression.png", dpi=300)
+        plt.close(fig2)
     print(f"Saved figure: {OUT_DIR / 'fig_r2_progression.png'}")
 
 
